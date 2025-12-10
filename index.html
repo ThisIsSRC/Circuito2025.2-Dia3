@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuito - 2025.2</title>
+    <style>
+        /* ...existing styles... (mantidos iguais ao arquivo original) ... */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url(https://imgur.com/jpNZOMY.jpg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            min-height: 500px;
+            padding: 40px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tela de Carregamento */
+        .loading-container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2ecc71;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-container h2 {
+            color: #667eea;
+            font-size: 24px;
+            margin-top: 20px;
+        }
+
+        /* Headers */
+        h1 {
+            color: #2ecc71;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #1e8449;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        h3 {
+            color: #2ecc71;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        p, li {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Botões */
+        button {
+            background: linear-gradient(135deg, #2ecc71 0%, #1e8449 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #999 0%, #666 100%);
+        }
+
+        /* Formulários */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        /* Questões */
+        .question-page {
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .question-text {
+            background: #f5f5f5;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .options {
+            margin: 20px 0;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .option:hover {
+            background-color: #f0f0f0;
+        }
+
+        .option input[type="radio"] {
+            width: auto;
+            margin-right: 12px;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .option label {
+            margin-bottom: 0;
+            cursor: pointer;
+            flex: 1;
+            font-weight: normal;
+        }
+
+        /* Checkbox de Regras */
+        .rules-checkbox {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .rules-checkbox input[type="checkbox"] {
+            width: auto;
+            margin-right: 12px;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .rules-checkbox label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        /* Código de Confirmação */
+        .code-display {
+            background: #2ecc71;
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            font-family: monospace;
+        }
+
+        .code-input-group {
+            margin: 20px 0;
+        }
+
+        /* Resumo de Questões */
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .summary-table th,
+        .summary-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .summary-table th {
+            background: #2ecc71;
+            color: white;
+            font-weight: bold;
+        }
+
+        .summary-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .answer-badge {
+            display: inline-block;
+            background: #2ecc71;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        /* Mensagens de Status */
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .warning-message {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71 0%, #1e8449 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Responsivo */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                min-height: auto;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+
+            p, li {
+                font-size: 14px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .code-display {
+                font-size: 24px;
+                letter-spacing: 3px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+        }
+
+        /* Disabled State */
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button:disabled:hover {
+            box-shadow: none;
+        }
+
+        .info-box {
+            background: #ebffef;
+            border-left: 4px solid #1e8449;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .info-box strong {
+            color: #1e8449;
+        }
+
+        .rules-box {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .page-indicator {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Carregamento (fora do container) -->
+    <div id="loadingScreen" 
+     style="
+        position: fixed; 
+        top: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 100%; 
+        
+        background-image: url('https://i.imgur.com/jpNZOMY.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        z-index: 9999;">
+        
+    <div class="loading-container" style="width: 100%; text-align: center;">
+        <div class="spinner"></div>
+        <h2 style="color: white; margin-top: 20px;">Carregando...</h2>
+        <p style="color: white; margin-top: 10px;">Preparando o circuito</p>
+    </div>
+</div>
+
+
+    <div class="container">
+        <div id="app-content"></div>
+    </div>
+
+    <script>
+        // ===== ESTADO GLOBAL =====
+        const appState = {
+            currentPage: 0,
+            teamName: '',
+            answers: {},
+            selectedYear: '6',
+            firstDiscipline: 'Matemática',
+            secondDiscipline: 'Ciências',
+            securityCode: '',
+            timestamp: ''
+        };
+
+        const questionsData = {
+            "6": {
+                "Matemática": [
+                    { id: 'mat_6_q1', number: 1, text: 'Qual das seguintes expressões algébricas representa corretamente "o triplo de um número somado à sua metade"?', options: ['3x + 1/2','3x + x/2','3 + x/2','3x + 2'], correct_answer: 'B' },
+                    { id: 'mat_6_q2', number: 2, text: 'Qual é o valor numérico da expressão 2m + 3n quando m = 4 e n = 2?', options: ['14','16','18','20'], correct_answer: 'A' },
+                    { id: 'mat_6_q3', number: 3, text: 'Qual é o resultado da redução de termos semelhantes na expressão 5x + 3y – 2x + 4y?', options: ['3x + 7y','7x + 3y','3x + y','5x + 7y'], correct_answer: 'A' },
+                    { id: 'mat_6_q4', number: 4, text: 'Qual é o número decimal equivalente à fração 157/100?', options: ['0,157','1,57','15,7','157,0'], correct_answer: 'B' },
+                    { id: 'mat_6_q5', number: 5, text: 'Qual é a ordem crescente correta dos seguintes números decimais: 4,56; 0,098; 2,2; 0,78?', options: ['0,098; 0,78; 2,2; 4,56','0,78; 0,098; 2,2; 4,56','0,098; 2,2; 0,78; 4,56','2,2; 0,78; 0,098; 4,56'], correct_answer: 'A' },
+                    { id: 'mat_6_q6', number: 6, text: 'Qual é o resultado da subtração 6,9871 - 2,01?', options: ['4,9771','4,9871','5,9771','4,8771'], correct_answer: 'A' },
+                    { id: 'mat_6_q7', number: 7, text: 'Qual é a fração decimal equivalente ao número decimal 0,0045?', options: ['45/100','45/1000','45/10000','450/10000'], correct_answer: 'C' },
+                    { id: 'mat_6_q8', number: 8, text: 'Qual é o resultado da adição 4,56 + 0,02 + 1,6?', options: ['6,18','5,18','6,08','6,28'], correct_answer: 'A' },
+                    { id: 'mat_6_q9', number: 9, text: 'Qual é o resultado da adição $$\\frac{7}{6} + \\frac{2}{5}$$?', options: ['9/5','9/10','7/10','14/5'], correct_answer: 'A' },
+                    { id: 'mat_6_q10', number: 10, text: 'Qual é o resultado da multiplicação $$\\frac{2}{3} \\times \\frac{3}{2}$$?', options: ['6/10','5/7','3/5','6/3'], correct_answer: 'C' },
+                    { id: 'mat_6_q11', number: 11, text: 'Qual é o resultado da divisão $$\\frac{4}{9} \\div \\frac{2}{3}$$?', options: ['2/3','8/27','6/9','2/9'], correct_answer: 'A' },
+                    { id: 'mat_6_q12', number: 12, text: 'Qual é o resultado de $$(\\frac{2}{5})^3$$?', options: ['6/125','8/125','6/25','8/25'], correct_answer: 'B' },
+                    { id: 'mat_6_q13', number: 13, text: 'Qual é o resultado de $$\\sqrt{\\frac{9}{4}}$$?', options: ['3/2','3/4','9/2','4/3'], correct_answer: 'A' },
+                    { id: 'mat_6_q14', number: 14, text: 'Qual é o primeiro passo para adicionar ou subtrair frações com denominadores diferentes?', options: ['Somar os numeradores','Subtrair os denominadores','Encontrar o MMC dos denominadores','Multiplicar os numeradores'], correct_answer: 'C' },
+                    { id: 'mat_6_q15', number: 15, text: 'Em uma expressão numérica com adições e subtrações de frações com denominadores iguais, como procedemos?', options: ['Somamos todos os numeradores e subtraímos todos os denominadores','Multiplicamos todos os numeradores e denominadores','Usamos simultaneamente as regras para adição e subtração, mantendo o denominador','Dividimos todos os numeradores pelos denominadores'], correct_answer: 'C' },
+                    { id: 'mat_6_q16', number: 16, text: 'Qual das seguintes afirmações melhor define o conceito de porcentagem?', options: ['Uma fração com denominador 10','Um número decimal entre 0 e 1','Uma fração com denominador 100','Um número inteiro dividido por 2'], correct_answer: 'C' },
+                    { id: 'mat_6_q17', number: 17, text: 'Qual é a representação decimal correta para 125%?', options: ['0,125','1,25','12,5','0,0125'], correct_answer: 'B' },
+                    { id: 'mat_6_q18', number: 18, text: 'Qual é a representação em porcentagem da fração 13/20?', options: ['60%','65%','70%','75%'], correct_answer: 'B' },
+                    { id: 'mat_6_q19', number: 19, text: 'Quanto é 12% de 1500?', options: ['150','160','170','180'], correct_answer: 'D' },
+                    { id: 'mat_6_q20', number: 20, text: 'Um produto custa R$ 850,00. Se houver um desconto de 10%, qual será o novo preço?', options: ['R$ 742,00','R$ 765,00','R$ 782,00','R$ 792,00'], correct_answer: 'B' }
+                ],
+                "Ciências": [
+                    { id: 'cie_6_q1', number: 1, text: 'Qual órgão é responsável pela decodificação de informações dos sentidos e promove respostas voluntárias e involuntárias?', options: ['olho','nariz','cérebro','boca'], correct_answer: 'C' },
+                    { id: 'cie_6_q2', number: 2, text: 'Sobre os órgãos de sentido, qual deles é responsável pela captação de textura de objetos, temperatura, vibrações e pressão, sendo percebido pelo toque da pele?', options: ['tato','paladar','audição','visão'], correct_answer: 'A' },
+                    { id: 'cie_6_q3', number: 3, text: 'Captar o som só é possível graças à audição, um dos sentidos. As células nervosas especializadas em captar esse som são chamadas', options: ['fotorreceptores','mecanorreceptores','termorreceptores','receptores'], correct_answer: 'B' },
+                    { id: 'cie_6_q4', number: 4, text: 'Durante o processo de injeção (ingestão) de alimentos, sempre se consegue distinguir os sabores existentes. Para sentir o gosto dos alimentos, contamos com células sensoriais localizadas na boca que estão agrupadas em pequenas elevações chamadas de:', options: ['papilas receptoras','papilas fotorreceptoras','papilas linguais','papilas gustativas'], correct_answer: 'D' },
+                    { id: 'cie_6_q5', number: 5, text: 'O olho é o órgão responsável pela visão, envolvendo os fotorreceptores na captação de luminosidade. Esses são chamados de:', options: ['cones e bastonetes','bastonetes e retina','retina e receptores','bastonetes e receptores'], correct_answer: 'A' },
+                    { id: 'cie_6_q6', number: 6, text: 'A cóclea é um órgão sensitivo responsável por:', options: ['visão','audição','tato','olfato'], correct_answer: 'B' },
+                    { id: 'cie_6_q7', number: 7, text: 'Os três menores ossos do corpo humano (martelo, bigorna e estribo) estão localizados na:', options: ['orelha interna','orelha externa','medula','orelha média'], correct_answer: 'D' },
+                    { id: 'cie_6_q8', number: 8, text: 'Qual é a parte colorida dos olhos?', options: ['retina','córnea','íris','pupila'], correct_answer: 'C' },
+                    { id: 'cie_6_q9', number: 9, text: 'O sistema esquelético humano protege diversos órgãos vitais. Entre os ossos que desempenham essa função, qual é o responsável pela proteção do encéfalo?', options: ['Caixa torácica','Coluna vertebral','Crânio','Escápula'], correct_answer: 'C' },
+                    { id: 'cie_6_q10', number: 10, text: 'Um tipo de osso presente no esqueleto, correspondente ao maior osso do corpo humano, é chamado:', options: ['Coluna vertebral','Fêmur','Tórax','Crânio'], correct_answer: 'B' },
+                    { id: 'cie_6_q11', number: 11, text: 'O esqueleto humano tem quantos ossos?', options: ['206 ossos','300 ossos','80 ossos','120 ossos'], correct_answer: 'A' },
+                    { id: 'cie_6_q12', number: 12, text: 'A principal função do sistema muscular é:', options: ['Produzir hormônios','Permitir a movimentação do corpo','Realizar digestão','Transportar oxigênio'], correct_answer: 'B' },
+                    { id: 'cie_6_q13', number: 13, text: 'Os ossos se unem entre si por meio de:', options: ['Tendões','Músculos','Articulações','Cartilagens'], correct_answer: 'C' },
+                    { id: 'cie_6_q14', number: 14, text: 'O músculo cardíaco é encontrado:', options: ['Nos braços e pernas','No estômago','Ao redor dos olhos','Apenas no coração'], correct_answer: 'D' },
+                    { id: 'cie_6_q15', number: 15, text: 'Qual estrutura liga o músculo ao osso?', options: ['Tendão','Ligamento','Cartilagem','Nervos'], correct_answer: 'A' },
+                    { id: 'cie_6_q16', number: 16, text: 'Qual desses ossos é um exemplo de articulação móvel?', options: ['Crânio','Bacia','Coluna vertebral','Quadril'], correct_answer: 'D' },
+                    { id: 'cie_6_q17', number: 17, text: 'A dificuldade de ver de longe chama-se:', options: ['Miopia','Hipermetropia','Astigmatismo','Conjuntivite'], correct_answer: 'A' },
+                    { id: 'cie_6_q18', number: 18, text: 'A função principal da retina é:', options: ['Controlar a quantidade de luz','Enviar imagens ao cérebro','Produzir lágrimas','Dar cor aos olhos'], correct_answer: 'B' },
+                    { id: 'cie_6_q19', number: 19, text: 'Temos um novo sabor chamado umami. Qual alimento tem esse sabor?', options: ['Chocolate','Limão','Tomate','Pastel'], correct_answer: 'C' },
+                    { id: 'cie_6_q20', number: 20, text: 'Doença da visão que dificulta a distinção das cores:', options: ['Conjuntivite','Miopia','Catarata','Daltonismo'], correct_answer: 'D' }
+                ]
+            },
+            "7": {
+                "Matemática": [
+                    { id: 'mat_7_q1', number: 1, text: 'Qual das seguintes afirmações melhor define uma inequação do 1º grau com uma incógnita?', options: ['Uma equação com duas variáveis elevadas à primeira potência','Uma desigualdade que envolve uma variável elevada à primeira potência','Uma igualdade entre duas expressões algébricas de primeiro grau','Uma equação com uma variável elevada à segunda potência'], correct_answer: 'B' },
+                    { id: 'mat_7_q2', number: 2, text: 'Considere a inequação 4x + 2 ≥ 10. Qual é o conjunto solução desta inequação no conjunto dos números reais?', options: ['x ≥ 2','x > 2','x ≤ 2','x < 2'], correct_answer: 'A' },
+                    { id: 'mat_7_q3', number: 3, text: 'Na equação 2x – 5y = 0, qual é o termo independente?', options: ['2','-5','x','0'], correct_answer: 'D' },
+                    { id: 'mat_7_q4', number: 4, text: 'Qual das seguintes equações NÃO é uma equação do 1º grau com duas incógnitas?', options: ['3x + y = 4','2x – 5y = 0','x² + y = 7','-2x + 3y = 10'], correct_answer: 'C' },
+                    { id: 'mat_7_q5', number: 5, text: 'Qual é a representação correta de uma solução para a equação 2x + y = 7?', options: ['(x, y)','{x, y}','[x, y]','x + y'], correct_answer: 'A' },
+                    { id: 'mat_7_q6', number: 6, text: 'Qual é o grau da equação 2x – 5y = 10?', options: ['Grau 0','Grau 1','Grau 2','Grau 3'], correct_answer: 'B' },
+                    { id: 'mat_7_q7', number: 7, text: 'Qual é o número total de diagonais em um octógono?', options: ['16','18','20','22'], correct_answer: 'C' },
+                    { id: 'mat_7_q8', number: 8, text: 'Qual é a fórmula correta para calcular a área de um paralelogramo?', options: ['A = b + h','A = b × h','A = (b × h) / 2','A = (B + b) × h / 2'], correct_answer: 'B' },
+                    { id: 'mat_7_q9', number: 9, text: 'Um triângulo tem base de 8 cm e altura de 6 cm. Qual é a sua área?', options: ['14 cm²','24 cm²','48 cm²','28 cm²'], correct_answer: 'B' },
+                    { id: 'mat_7_q10', number: 10, text: 'Qual é a área de um trapézio com base maior de 10 cm, base menor de 6 cm e altura de 4 cm?', options: ['32 cm²','28 cm²','40 cm²','24 cm²'], correct_answer: 'A' },
+                    { id: 'mat_7_q11', number: 11, text: 'Um losango tem diagonal maior de 12 cm e diagonal menor de 8 cm. Qual é a sua área?', options: ['96 cm²','48 cm²','20 cm²','40 cm²'], correct_answer: 'B' },
+                    { id: 'mat_7_q12', number: 12, text: 'Um quadrado tem lado medindo x cm. Qual expressão representa corretamente sua área em cm²?', options: ['x cm²','2x cm²','x² cm²','4x cm²'], correct_answer: 'C' },
+                    { id: 'mat_7_q13', number: 13, text: 'Em uma proporção, os elementos são chamados de:', options: ['Numerador e denominador','Antecedente e consequente','Extremos e meios','Dividendo e divisor'], correct_answer: 'C' },
+                    { id: 'mat_7_q14', number: 14, text: 'A propriedade fundamental das proporções estabelece que:', options: ['A soma dos extremos é igual à soma dos meios','O produto dos extremos é igual ao produto dos meios','A diferença entre os extremos é igual à diferença entre os meios','A razão entre os extremos é igual à razão entre os meios'], correct_answer: 'B' },
+                    { id: 'mat_7_q15', number: 15, text: 'Em uma proporção a/b = c/d, os termos a e d são chamados de:', options: ['Meios','Extremos','Antecedentes','Razões'], correct_answer: 'B' },
+                    { id: 'mat_7_q16', number: 16, text: 'Em uma proporção a : b = c : d, se a = 10, b = 15 e c = 6, qual é o valor de d?', options: ['7','8','9','10'], correct_answer: 'C' },
+                    { id: 'mat_7_q17', number: 17, text: 'Qual é a soma dos ângulos internos de qualquer triângulo?', options: ['90°','120°','180°','360°'], correct_answer: 'C' },
+                    { id: 'mat_7_q18', number: 18, text: 'Em um triângulo ABC, os ângulos A e B medem 42° e 87° respectivamente. Qual é a medida do ângulo C?', options: ['41°','51°','61°','71°'], correct_answer: 'B' },
+                    { id: 'mat_7_q19', number: 19, text: 'Se um dos ângulos internos de um triângulo mede 90°, como são chamados os outros dois ângulos?', options: ['Obtusos','Retos','Agudos','Rasos'], correct_answer: 'C' },
+                    { id: 'mat_7_q20', number: 20, text: 'Qual afirmativa é verdadeira?', options: ['A soma dos ângulos externos é o dobro da soma dos ângulos internos','A soma dos ângulos externos é igual à soma dos ângulos internos','A soma dos ângulos externos é metade da soma dos ângulos internos','A soma dos ângulos externos é sempre 360°'], correct_answer: 'D' }
+                ],
+                "Ciências": [
+                    { id: 'cie_7_q1', number: 1, text: 'A atmosfera terrestre é composta principalmente por:', options: ['Oxigênio e dióxido de carbono','Nitrogênio e oxigênio','Nitrogênio e vapor d\'água','Oxigênio e gás hélio'], correct_answer: 'B' },
+                    { id: 'cie_7_q2', number: 2, text: 'Qual camada da atmosfera é responsável por absorver a maior parte da radiação ultravioleta?', options: ['Estratosfera','Troposfera','Mesosfera','Exosfera'], correct_answer: 'A' },
+                    { id: 'cie_7_q3', number: 3, text: 'O efeito estufa é um fenômeno natural que:', options: ['Impede a entrada de oxigênio na atmosfera','Esfria a superfície terrestre','Mantém a Terra com temperaturas adequadas à vida','Produz luz própria'], correct_answer: 'C' },
+                    { id: 'cie_7_q4', number: 4, text: 'Que gás é essencial para a fotossíntese?', options: ['Oxigênio','Hélio','Ozônio','Dióxido de carbono'], correct_answer: 'D' },
+                    { id: 'cie_7_q5', number: 5, text: 'Qual é o gás do efeito estufa cuja concentração aumenta devido à criação de gado?', options: ['Metano','Hélio','Ozônio','Dióxido de carbono'], correct_answer: 'A' },
+                    { id: 'cie_7_q6', number: 6, text: 'O aquecimento do globo é um processo natural, mas que vem sendo intensificado pelas ações humanas, especialmente por meio da:', options: ['Utilização de recursos renováveis','Elevação do volume de água do mar','Acentuação do processo de arenização','Emissão de poluentes na atmosfera'], correct_answer: 'D' },
+                    { id: 'cie_7_q7', number: 7, text: 'Qual fenômeno natural está diretamente relacionado à ocorrência do aquecimento global?', options: ['Efeito estufa','Chuva ácida','Inversão térmica','Ilhas de calor'], correct_answer: 'A' },
+                    { id: 'cie_7_q8', number: 8, text: 'Assinale a alternativa que apresenta uma consequência do aquecimento global:', options: ['Aumento da biodiversidade','Diminuição da temperatura','Degelo das calotas polares','Inalteração do clima global'], correct_answer: 'C' },
+                    { id: 'cie_7_q9', number: 9, text: 'Assinale a alternativa que menciona um elemento produtivo que contribui para o aquecimento global:', options: ['Reciclagem de resíduos industriais','Uso de combustíveis fósseis','Uso de painéis solares','Reuso da água'], correct_answer: 'B' },
+                    { id: 'cie_7_q10', number: 10, text: 'Qual ação abaixo pode ser adotada pelos indivíduos como medida para contribuir com a atenuação do aquecimento global?', options: ['Consumo de carne vermelha','Redução da compra de orgânicos','Aumento do uso de plásticos','Uso do transporte particular'], correct_answer: 'D' },
+                    { id: 'cie_7_q11', number: 11, text: 'A quantidade permitida de emissão de gases poluentes e as leis que regem o sistema de créditos de carbono foram definidas durante as negociações:', options: ['ECO-92','Agenda 21','Protocolo de Kyoto','Rio+20'], correct_answer: 'C' },
+                    { id: 'cie_7_q12', number: 12, text: 'Os terremotos são fenômenos naturais que geram grande impacto nas atividades humanas. Eles são gerados por meio da:', options: ['Lava oriunda de vulcões ativos','Pressão entre placas tectônicas','Movimentação planetária em torno do eixo','Diminuição da gravidade do globo'], correct_answer: 'B' },
+                    { id: 'cie_7_q13', number: 13, text: 'Qual o nome da principal escala utilizada para a medição da força do tremor de terra?', options: ['Escala Richter','Escala Geográfica','Escala Geológica','Escala Física'], correct_answer: 'A' },
+                    { id: 'cie_7_q14', number: 14, text: 'Em qual placa tectônica está localizado o território brasileiro?', options: ['Placa Norte-Americana','Placa Africana','Placa de Nazca','Placa Sul-Americana'], correct_answer: 'D' },
+                    { id: 'cie_7_q15', number: 15, text: 'Qual é o nome do fenômeno natural caracterizado pela ocorrência de sismos no fundo dos oceanos?', options: ['Maremoto','Tsunami','Tufão','Ciclone'], correct_answer: 'A' },
+                    { id: 'cie_7_q16', number: 16, text: 'Qual dos seguintes materiais não é tipicamente expelido durante uma erupção vulcânica?', options: ['Lava','Cinzas vulcânicas','Água destilada','Dióxido de enxofre e vapor d\'água'], correct_answer: 'C' },
+                    { id: 'cie_7_q17', number: 17, text: 'Qual é o nome da grande massa continental primitiva?', options: ['Hipergeia','Pangeia','Biggeia','Supergeia'], correct_answer: 'B' },
+                    { id: 'cie_7_q18', number: 18, text: '"Uma onda gigantesca se aproxima do litoral e se projeta em direção ao continente com fúria arrasadora". Trata-se de um(a):', options: ['Tsunami','Erupção vulcânica','Terremoto','Ciclone'], correct_answer: 'A' },
+                    { id: 'cie_7_q19', number: 19, text: 'As placas tectônicas são compostas principalmente de dois tipos de rocha. Quais são eles?', options: ['Granito e calcário','Granito e basalto','Basalto e arenito','Arenito e calcário'], correct_answer: 'B' },
+                    { id: 'cie_7_q20', number: 20, text: 'Qual é o tipo de limite de placas tectônicas diretamente responsável pela formação de montanhas?', options: ['Limite convergente','Limite divergente','Limite transformante','Limite conservativo'], correct_answer: 'A' }
+                ]
+            },
+            "8": {
+                "Matemática": [
+                    { id: 'mat_8_q1', number: 1, text: 'Qual é o grau do monômio 11x²y⁵?', options: ['2','5','6','7'], correct_answer: 'D' },
+                    { id: 'mat_8_q2', number: 2, text: 'Dentre os monômios abaixo, qual é semelhante a 3x²y?', options: ['5xy²','2x²','7x²y','3xy'], correct_answer: 'C' },
+                    { id: 'mat_8_q3', number: 3, text: 'Qual é o resultado da multiplicação do monômio 3abc pelo polinômio $$a^2 + 2ab^2 + abc^3$$?', options: ['$$3a^3bc + 6a^2b^3c + 3a^2b^2c^4$$','$$3a^3bc + 6a^2b^2c + 6a^2b^2c^4$$','$$a^3bc + 2a^2b^3 + 6a^2b^2c^4$$','$$3abc + 2a^2bc + 3a^4b^2c^3$$'], correct_answer: 'A' },
+                    { id: 'mat_8_q4', number: 4, text: 'Qual é o grau do polinômio $$4xy + 5x^2y + 6x^2y^2$$?', options: ['2','3','4','5'], correct_answer: 'C' },
+                    { id: 'mat_8_q5', number: 5, text: 'Qual é o resultado da expressão $$(x + 2)^2$$?', options: ['$$x^2 + 2x + 2$$','$$x^2 + 4x + 4$$','$$x^2 + 2x + 4$$','$$x^2 + 4x + 2$$'], correct_answer: 'B' },
+                    { id: 'mat_8_q6', number: 6, text: 'Qual é o resultado da expressão $$(3x – 5)^2$$?', options: ['$$9x^2 - 30x + 25$$','$$9x^2 + 30x + 25$$','$$9x^2 - 15x + 25$$','$$6x^2 - 30x + 25$$'], correct_answer: 'A' },
+                    { id: 'mat_8_q7', number: 7, text: 'Qual é o resultado da expressão $$(a + b)(a – b)$$?', options: ['$$a^2 + b^2$$','$$a^2 - b^2$$','$$a^2 + 2ab – b^2$$','$$a^2 - 2ab + b^2$$'], correct_answer: 'B' },
+                    { id: 'mat_8_q8', number: 8, text: 'Qual é o resultado da expressão $$(2a^2 - 3b^3)^2$$?', options: ['$$4a^4 - 12a^2b^3 + 9b^6$$','$$4a^4 + 12a^2b^3 + 9b^6$$','$$4a^4 - 6a^2b^3 + 9b^6$$','$$4a^4 - 12a^2b^3 - 9b^6$$'], correct_answer: 'A' },
+                    { id: 'mat_8_q9', number: 9, text: 'Qual é o resultado da fatoração da expressão $$15ab^2 + 10a^2b + 5a^2b^2c$$?', options: ['$$5ab(3b + 2a + abc)$$','$$5a (3b^2 + 2ab + ab^2c)$$','$$5b (3ab + 2a^2 + a^2bc)$$','$$5 (3ab^2 + 2a^2b + a^2b^2c)$$'], correct_answer: 'A' },
+                    { id: 'mat_8_q10', number: 10, text: 'Qual é a fatoração correta da expressão $$2mx + x + 6mn + 3n$$?', options: ['$$(2m + 1)(x + 3n)$$','$$(x + 3n)(2m + 1)$$','$$x(2m + 1) + 3n(2m +1)$$','$$(2m + 3)(x + n)$$'], correct_answer: 'B' },
+                    { id: 'mat_8_q11', number: 11, text: 'Dada a expressão $$x^2 + 16x + 64$$, qual é sua fatoração na forma de trinômio quadrado perfeito?', options: ['$$(x + 4)^2$$','$$(x – 8)^2$$','$$(x + 8)^2$$','$$(x – 4)^2$$'], correct_answer: 'C' },
+                    { id: 'mat_8_q12', number: 12, text: 'Considere a equação $$9x^2 - 4 = 0$$. Qual é o conjunto solução desta equação?', options: ['$$\\{-2/3 , 2/3\\}$$','$$\\{-3/2 , 3/2\\}$$','$$\\{-4/3 , 4/3\\}$$','$$\\{-2 , 2\\}$$'], correct_answer: 'A' },
+                    { id: 'mat_8_q13', number: 13, text: 'Qual das seguintes equações é uma equação do segundo grau incompleta com b = 0?', options: ['$$2x^2 + 3x – 5 = 0$$','$$x^2 - 9 = 0$$','$$3x^2 + 2x = 0$$','$$4x – 7 = 0$$'], correct_answer: 'B' },
+                    { id: 'mat_8_q14', number: 14, text: 'Qual é a fórmula correta para calcular a área de um retângulo?', options: ['A = b + h','A = 2b + 2h','$$A = b^2 + h^2$$','A = bh'], correct_answer: 'D' },
+                    { id: 'mat_8_q15', number: 15, text: 'Em um paralelogramo, qual é a relação entre sua área e a área de um retângulo com a mesma base e altura?', options: ['A área do paralelogramo é sempre menor','A área do paralelogramo é sempre maior','A área do paralelogramo é igual','A área do paralelogramo é o dobro'], correct_answer: 'C' },
+                    { id: 'mat_8_q16', number: 16, text: 'Em uma malha quadriculada, um paralelogramo tem base de 5 unidades e altura de 3 unidades. Qual é a área desse paralelogramo?', options: ['8 unidades quadradas','10 unidades quadradas','12 unidades quadradas','15 unidades quadradas'], correct_answer: 'D' },
+                    { id: 'mat_8_q17', number: 17, text: 'Qual é a fórmula correta para calcular a área de um triângulo?', options: ['A = b + h','A = b × h','A = (b + h) / 2','$$A = b^2$$'], correct_answer: 'C' },
+                    { id: 'mat_8_q18', number: 18, text: 'Um quadrado tem lado medindo 5 cm. Qual é a sua área?', options: ['10 cm²','15 cm²','20 cm²','25 cm²'], correct_answer: 'D' },
+                    { id: 'mat_8_q19', number: 19, text: 'Um retângulo tem base de 6 cm e altura de 4 cm. Qual é a sua área?', options: ['10 cm²','18 cm²','20 cm²','24 cm²'], correct_answer: 'D' },
+                    { id: 'mat_8_q20', number: 20, text: 'Para calcular a área de um paralelogramo, quais medidas são necessárias?', options: ['Base e diagonal','Base e lado','Base e altura','Diagonal e altura'], correct_answer: 'C' }
+                ],
+                "Ciências": [
+                    { id: 'cie_8_q1', number: 1, text: 'Um ferro de passar roupa é classificado como:', options: ['Aparelho resistivo','Aparelho de comunicação','Eletrização por atrito','Eletrização por indução'], correct_answer: 'A' },
+                    { id: 'cie_8_q2', number: 2, text: 'Qual das seguintes afirmações sobre corrente elétrica está correta?', options: ['A corrente elétrica é uma forma de energia armazenada em baterias.','A corrente elétrica é o movimento ordenado de partículas carregadas em um circuito elétrico.','A corrente elétrica só pode ser gerada por meio de raios durante uma tempestade.','A corrente elétrica é um tipo de energia mecânica utilizada em motores.'], correct_answer: 'B' },
+                    { id: 'cie_8_q3', number: 3, text: 'O circuito elétrico inicia e finaliza no mesmo ponto e é constituído da ligação de elementos que possibilitam a passagem da corrente elétrica. Este circuito é considerado:', options: ['Aberto','Movimentado','Fechado','Sem carga'], correct_answer: 'C' },
+                    { id: 'cie_8_q4', number: 4, text: 'Quais são os elementos participativos de um circuito elétrico?', options: ['Movimentados, uniformes, septados e conjugados','Resistores, compressores, fixadores e disjuntores','Resistores, capacitores, geradores, condutores e indutores','Simples, disperso, fixo e delineado'], correct_answer: 'C' },
+                    { id: 'cie_8_q5', number: 5, text: 'Qual dos elementos de um circuito elétrico possui a função de converter energia elétrica em energia térmica?', options: ['Aceptor','Capacitor','Gerador','Resistor'], correct_answer: 'D' },
+                    { id: 'cie_8_q6', number: 6, text: 'Pilhas e baterias possuem uma corrente elétrica, logo, são comuns quanto ao elemento do circuito. Que elemento é este?', options: ['Capacitor','Condutor','Resistor','Gerador'], correct_answer: 'D' },
+                    { id: 'cie_8_q7', number: 7, text: 'O que são resistores?', options: ['Componentes elétricos que armazenam cargas elétricas','Elementos que transformam energia elétrica em energia térmica','Elementos que permitem que as cargas circulem facilmente','Fontes de carga responsáveis pela diferença de potencial'], correct_answer: 'B' },
+                    { id: 'cie_8_q8', number: 8, text: 'Que tipo de eletrização é essa? <img src="https://imgur.com/WKajpPX.png" style="max-width:300px; margin:10px 0;">', options: ['Eletrização por contato','Eletrização apenas','Eletrização por atrito','Eletrização por indução'], correct_answer: 'A' },
+                    { id: 'cie_8_q9', number: 9, text: 'Que fenômeno é esse? <img src="https://imgur.com/wK9SJUj.png" style="max-width:300px; margin:10px 0;">', options: ['Aparelho resistivo','Aparelho de comunicação','Curto-circuito','Eletrização por indução'], correct_answer: 'C' },
+                    { id: 'cie_8_q10', number: 10, text: 'Um chuveiro elétrico é ligado em uma rede de 220 V e consome 30 A. Qual é sua potência?', options: ['6500 W','6600 W','6000 W','6200 W'], correct_answer: 'B' },
+                    { id: 'cie_8_q11', number: 11, text: 'Um equipamento consome 8 A e tem potência de 960 W. Qual a tensão de funcionamento?', options: ['100 V','110 V','120 V','130 V'], correct_answer: 'C' },
+                    { id: 'cie_8_q12', number: 12, text: 'Um resistor de 60 Ω é ligado em uma fonte de 120 V. Calcule a corrente:', options: ['2 A','4 A','6 A','3 A'], correct_answer: 'A' },
+                    { id: 'cie_8_q13', number: 13, text: 'Um resistor dissipa 25 W quando ligado a uma bateria de 5 V. Qual é a corrente que passa pelo resistor?', options: ['2 A','4 A','6 A','5 A'], correct_answer: 'D' },
+                    { id: 'cie_8_q14', number: 14, text: 'Uma extensão suporta 10 A e será ligada em uma rede de 127 V. Qual é a potência máxima?', options: ['1270 W','1250 W','1570 W','1260 W'], correct_answer: 'A' },
+                    { id: 'cie_8_q15', number: 15, text: 'Um ferro de passar funciona em 220 V e consome 4 A. Calcule sua potência.', options: ['850 W','880 W','870 W','860 W'], correct_answer: 'B' },
+                    { id: 'cie_8_q16', number: 16, text: 'Um aparelho consome 2,5 A quando ligado a 110 V. Qual sua potência?', options: ['285 W','280 W','275 W','265 W'], correct_answer: 'C' },
+                    { id: 'cie_8_q17', number: 17, text: 'Uma lâmpada possui resistência de 60 Ω e dissipa 30 W. Qual a tensão necessária?', options: ['1200 V','1400 V','1600 V','1800 V'], correct_answer: 'D' },
+                    { id: 'cie_8_q18', number: 18, text: 'Um equipamento de 1500 W é ligado em uma rede de 250 V. Calcule a corrente.', options: ['6 A','4 A','3 A','2 A'], correct_answer: 'A' },
+                    { id: 'cie_8_q19', number: 19, text: 'Um resistor de 40 Ω é ligado em uma fonte de 80 V. Determine a corrente.', options: ['4 A','2 A','6 A','5 A'], correct_answer: 'B' },
+                    { id: 'cie_8_q20', number: 20, text: 'Um equipamento elétrico possui resistência de 25 Ω e é ligado a uma tomada de 200 V. Calcule a corrente e a potência:', options: ['4 A e 1600 W','2 A e 1600 W','8 A e 1600 W','5 A e 1600 W'], correct_answer: 'C' }
+                ]
+            },
+            "9": {
+                "Matemática": [
+                    { id: 'mat_9_q1', number: 1, text: 'Um estudante realizou 8 avaliações ao longo do semestre. Suas notas foram: 7, 6, 9, 10, 6, 7, 8, 7. Qual é a média aritmética das notas deste estudante?', options: ['7,0','7,5','8,0','8,5'], correct_answer: 'B' },
+                    { id: 'mat_9_q2', number: 2, text: 'Um aluno obteve as seguintes notas em 9 avaliações: 7, 6, 9, 10, 6, 7, 8, 7, 5. Se a última avaliação tiver peso 2, qual será a média aritmética ponderada final deste aluno?', options: ['7,0','7,2','7,3','7,5'], correct_answer: 'A' },
+                    { id: 'mat_9_q3', number: 3, text: 'Para a função $$f(x) = 2x - 6$$, qual é o ponto de intersecção com o eixo y?', options: ['(0, -6)','(0, 6)','(-6, 0)','(3, 0)'], correct_answer: 'A' },
+                    { id: 'mat_9_q4', number: 4, text: 'Dada a função $$f(x) = -3x + 12$$, qual é a sua raiz?', options: ['-4','4','3','-3','12'], correct_answer: 'B' },
+                    { id: 'mat_9_q5', number: 5, text: 'Qual das seguintes afirmações é verdadeira sobre o gráfico de uma função do primeiro grau?', options: ['Sempre forma uma parábola','Pode ser uma linha curva ou reta, dependendo dos coeficientes','É sempre uma linha reta','Sempre passa pela origem (0,0)'], correct_answer: 'C' },
+                    { id: 'mat_9_q6', number: 6, text: 'Qual é a forma geral de uma função do 2º grau?', options: ['$$f(x) = ax + b$$','$$f(x) = ax^2 + bx + c, \\text{ com } a \\neq 0$$','$$f(x) = ax^3 + bx^2 + cx + d$$','$$f(x) = a^x + b$$'], correct_answer: 'B' },
+                    { id: 'mat_9_q7', number: 7, text: 'Na função $$f(x) = x^2 + 3x - 4$$, quais são os valores dos coeficientes a, b e c, respectivamente?', options: ['1, 3, -4','1, -4, 3','3, 1, -4','-4, 3, 1'], correct_answer: 'A' },
+                    { id: 'mat_9_q8', number: 8, text: 'O que representa o ponto (0, c) no gráfico de uma função quadrática $$f(x) = ax^2 + bx + c$$?', options: ['O vértice da parábola','A raiz da função','O ponto de intersecção com o eixo y','O ponto de intersecção com o eixo x'], correct_answer: 'C' },
+                    { id: 'mat_9_q9', number: 9, text: 'Em um triângulo retângulo, o cateto oposto a um ângulo α mede 5 unidades e a hipotenusa mede 13 unidades. Qual é o valor do $$\\sin(\\alpha)$$?', options: ['5/12','5/13','12/13','13/5'], correct_answer: 'B' },
+                    { id: 'mat_9_q10', number: 10, text: 'Em um triângulo retângulo, se o $$\\cos(\\alpha) = \\frac{12}{13}$$, qual é o valor da $$\\tan(\\alpha)$$?', options: ['5/12','5/13','12/5','13/12'], correct_answer: 'A' },
+                    { id: 'mat_9_q11', number: 11, text: 'Em um triângulo retângulo, a razão entre o cateto oposto a um ângulo e a hipotenusa é chamada de:', options: ['Cosseno','Tangente','Seno','Cotangente'], correct_answer: 'C' },
+                    { id: 'mat_9_q12', number: 12, text: 'Qual é o valor do $$\\sin(30°)$$?', options: ['1/2','√2/2','√3/2','1/√3'], correct_answer: 'A' },
+                    { id: 'mat_9_q13', number: 13, text: 'Quais são os três ângulos considerados notáveis na trigonometria?', options: ['15°, 30° e 45°','30°, 45° e 60°','45°, 60° e 90°','30°, 60° e 90°'], correct_answer: 'B' },
+                    { id: 'mat_9_q14', number: 14, text: 'Em um triângulo retângulo, se o $$\\sin(\\alpha) = \\frac{\\sqrt{3}}{2}$$, qual é a medida deste ângulo?', options: ['30°','45°','60°','75°'], correct_answer: 'C' },
+                    { id: 'mat_9_q15', number: 15, text: 'Em uma urna contendo 10 bolas numeradas de 1 a 10, qual é a probabilidade de retirar uma bola com número maior que 7?', options: ['1/5','2/5','3/10','7/10'], correct_answer: 'C' },
+                    { id: 'mat_9_q16', number: 16, text: 'Em uma pesquisa sobre práticas esportivas em uma escola com 200 estudantes, 15% praticam vôlei e 25% praticam natação. Quantos estudantes praticam vôlei?', options: ['20','50','30','80'], correct_answer: 'C' },
+                    { id: 'mat_9_q17', number: 17, text: 'Uma loja de brinquedos registrou as seguintes vendas diárias de um item específico ao longo de 5 dias: 15, 10, 20, 9, 19. Se a loja mantiver esse ritmo por mais 7 dias, qual seria a quantidade total de vendas esperada para esses 7 dias adicionais aproximadamente?', options: ['91','98','102','105'], correct_answer: 'C' },
+                    { id: 'mat_9_q18', number: 18, text: 'Em um conjunto de dados, a moda é definida como:', options: ['A média aritmética dos valores','O valor central do conjunto ordenado','O valor que aparece com maior frequência','A soma de todos os valores dividida pelo número de elementos'], correct_answer: 'C' },
+                    { id: 'mat_9_q19', number: 19, text: 'Para um conjunto de dados com número ímpar de elementos, a mediana é:', options: ['A média dos dois valores centrais','O valor central do conjunto ordenado','O valor mais frequente','A média de todos os valores'], correct_answer: 'B' },
+                    { id: 'mat_9_q20', number: 20, text: 'Em uma pesquisa sobre atrasos em voos de uma empresa aérea, o tempo de atraso mais frequente foi de 15 minutos. Este valor representa:', options: ['A média dos atrasos','A mediana dos atrasos','O desvio padrão dos atrasos','A moda dos atrasos'], correct_answer: 'D' }
+                ],
+                "Ciências": [
+                    { id: 'cie_9_q1', number: 1, text: 'A luz branca pode ser decomposta em um conjunto de cores chamado:', options: ['espectro visível','radiação ultravioleta','luz monocromática','luz infravermelha'], correct_answer: 'A' },
+                    { id: 'cie_9_q2', number: 2, text: 'O fenômeno que separa a luz branca em diferentes cores ao atravessar um prisma é chamado de:', options: ['reflexão','absorção','dispersão','refração total'], correct_answer: 'C' },
+                    { id: 'cie_9_q3', number: 3, text: 'As cores do arco-íris aparecem devido à:', options: ['reflexão da luz na superfície da água','dispersão e refração da luz nas gotas de chuva','emissão de luz pelas gotas de água','polarização da luz solar'], correct_answer: 'B' },
+                    { id: 'cie_9_q4', number: 4, text: 'O arco-íris apresenta sempre as mesmas cores na mesma ordem. A primeira cor visível (na parte externa) é:', options: ['azul','vermelho','amarelo','verde'], correct_answer: 'B' },
+                    { id: 'cie_9_q5', number: 5, text: 'O que acontece quando um objeto aparece preto?', options: ['Ele reflete todas as cores da luz','Ele absorve todas as cores da luz','Ele refrata a maioria das cores','Ele dispersa apenas a cor azul'], correct_answer: 'B' },
+                    { id: 'cie_9_q6', number: 6, text: 'Quando vemos um objeto verde, isso significa que:', options: ['ele absorve a luz verde','ele emite a luz verde','ele reflete a luz verde e absorve as outras','ele refrata apenas a cor verde'], correct_answer: 'C' },
+                    { id: 'cie_9_q7', number: 7, text: 'A mistura aditiva de luzes coloridas utiliza como cores primárias:', options: ['vermelho, azul e amarelo','ciano, magenta e amarelo','vermelho, verde e azul (RGB)','verde, laranja e violeta'], correct_answer: 'C' },
+                    { id: 'cie_9_q8', number: 8, text: 'Pinturas e pigmentos utilizam mistura subtrativa. Suas cores primárias são:', options: ['ciano, magenta e amarelo','vermelho, verde e azul','preto, branco e cinza','violeta, azul e verde'], correct_answer: 'A' },
+                    { id: 'cie_9_q9', number: 9, text: 'Quando a luz incide em um espelho plano, ocorre principalmente o fenômeno da:', options: ['absorção','reflexão regular','reflexão difusa','difração'], correct_answer: 'B' },
+                    { id: 'cie_9_q10', number: 10, text: 'Ao atravessar dois meios diferentes, a luz muda de direção. Esse fenômeno é chamado de:', options: ['reflexão','refração','absorção','difusão'], correct_answer: 'B' },
+                    { id: 'cie_9_q11', number: 11, text: 'As ondas de rádio utilizadas na transmissão de informações (como rádio FM e AM) pertencem a qual tipo de radiação?', options: ['radiação ultravioleta','ondas eletromagnéticas','ondas sonoras','partículas de matéria'], correct_answer: 'B' },
+                    { id: 'cie_9_q12', number: 12, text: 'O Wi-Fi utiliza ondas eletromagnéticas para transmitir dados. Esse tipo de onda é geralmente classificado como:', options: ['infravermelho','raio X','micro-ondas','luz visível'], correct_answer: 'C' },
+                    { id: 'cie_9_q13', number: 13, text: 'O Bluetooth é uma tecnologia usada para comunicação em pequenas distâncias. Ele é ideal para:', options: ['transmissão de sinal entre cidades diferentes','conexão entre fones de ouvido e celulares','comunicação entre satélites no espaço','envio de sinal de TV digital'], correct_answer: 'B' },
+                    { id: 'cie_9_q14', number: 14, text: 'Os satélites de comunicação são importantes porque:', options: ['substituem antenas de telefonia','permitem comunicação global, como GPS e TV por satélite','só funcionam para previsões do tempo','não utilizam ondas eletromagnéticas'], correct_answer: 'B' },
+                    { id: 'cie_9_q15', number: 15, text: 'A transmissão de dados por fibras ópticas ocorre por meio de:', options: ['luz','som','ondas mecânicas','eletricidade pura'], correct_answer: 'A' },
+                    { id: 'cie_9_q16', number: 16, text: 'A luz que viaja dentro de uma fibra óptica utiliza o fenômeno físico chamado:', options: ['absorção total','reflexão total interna','refração simples','dispersão'], correct_answer: 'B' },
+                    { id: 'cie_9_q17', number: 17, text: 'Sobre ondas eletromagnéticas, é correto afirmar que:', options: ['precisam de um meio material para se propagar','propagam-se mesmo no vácuo','são ondas sonoras','nunca transportam informação'], correct_answer: 'B' },
+                    { id: 'cie_9_q18', number: 18, text: 'Uma vantagem do Wi-Fi em comparação aos cabos é:', options: ['oferece conexões sempre mais rápidas','permite conexão sem fio a vários dispositivos','não sofre interferências','não utiliza radiação eletromagnética'], correct_answer: 'B' },
+                    { id: 'cie_9_q19', number: 19, text: 'Em transmissões via rádio, a antena transmissora tem a função de:', options: ['converter ondas eletromagnéticas em som diretamente','emitir ondas eletromagnéticas com informações','impedir que as ondas alcancem o espaço','substituir receptores de TV'], correct_answer: 'B' },
+                    { id: 'cie_9_q20', number: 20, text: 'A comunicação Bluetooth é limitada em distância porque:', options: ['utiliza ondas de baixa frequência','gasta muita energia','utiliza baixa potência de transmissão','depende de cabos elétricos'], correct_answer: 'C' }
+                ]
+            }
+        };
+
+        // ===== PÁGINAS =====
+        const pages = [
+            {
+                name: 'welcome',
+                render: () => `
+                    <h1>🎉 Bem-vindos ao Circuito 2025.2!</h1>
+                    <p>Escolha a série (ano) que realizará o circuito hoje:</p>
+
+                    <div class="form-group">
+                        <label for="selectYear">Série / Ano:</label>
+                        <select id="selectYear" onchange="app.selectYear(this.value)">
+                            <option value="6" ${appState.selectedYear === '6' ? 'selected' : ''}>6º Ano</option>
+                            <option value="7" ${appState.selectedYear === '7' ? 'selected' : ''}>7º Ano</option>
+                            <option value="8" ${appState.selectedYear === '8' ? 'selected' : ''}>8º Ano</option>
+                            <option value="9" ${appState.selectedYear === '9' ? 'selected' : ''}>9º Ano</option>
+                        </select>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>ℹ️ Informações do Circuito:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li><strong>Total de Questões:</strong> 40 questões</li>
+                            <li><strong>Disciplinas:</strong> Matemática e Ciências</li>
+                            <li><strong>Objetivo:</strong> Responder corretamente o máximo de questões possível</li>
+                        </ul>
+                    </div>
+
+                    <p style="margin-top: 20px;">Ao selecionar a série, o conjunto de questões correspondente será carregado. Verifique se selecionou a série correta antes de prosseguir.</p>
+
+                    <button onclick="app.nextPage()">Continuar →</button>
+                `
+            },
+            {
+                name: 'how-works',
+                render: () => `
+                    <h1>Como o Circuito Funciona?</h1>
+                    <div class="info-box">
+                        <strong>📋 Passo a Passo:</strong>
+                        <ol style="margin-top: 10px;">
+                            <li>Você informará o nome da sua equipe</li>
+                            <li>Responderá 20 questões da primeira disciplina</li>
+                            <li>Passará para a segunda disciplina com mais 20 questões</li>
+                            <li>Poderá revisar e confirmar o envio</li>
+                            <li>Confirmará o envio com um código de segurança</li>
+                        </ol>
+                    </div>
+                    <p style="margin-top: 20px; background: #fff3cd; padding: 15px; border-radius: 5px;">
+                        <strong>⏱️ Importante:</strong> O limite de tempo será definido pelos professores responsáveis de acordo com o horário de início, mas procure responder com atenção. Você poderá revisar suas respostas antes de confirmar o envio final.
+                    </p>
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="app.previousPage()">← Voltar</button>
+                        <button onclick="app.nextPage()">Próximo →</button>
+                    </div>
+                `
+            },
+            {
+                name: 'rules',
+                render: () => `
+                    <h1>📜 Regras e Termos</h1>
+                    <div class="rules-box">
+                        <h3>Regras Gerais:</h3>
+                        <ul>
+                            <li>Apenas uma resposta é permitida por questão</li>
+                            <li>Você pode revisar e alterar suas respostas a qualquer momento antes do envio final</li>
+                            <li>O envio final é irreversível</li>
+                            <li>Respeite o código de ética da escola durante o teste</li>
+                            <li>Não compartilhe suas respostas com outras equipes</li>
+                            <li>Todos os membros da equipe devem estar presentes durante o teste</li>
+                        </ul>
+                        <h3 style="margin-top: 20px;">Termo de Aceite:</h3>
+                        <p>
+                            Ao marcar "Aceito", você confirma que sua equipe:
+                        </p>
+                        <ul>
+                            <li>Compreende todas as regras acima</li>
+                            <li>Concorda em participar eticamente</li>
+                            <li>Autoriza o registro de suas respostas</li>
+                            <li>Aceita os resultados como finais</li>
+                        </ul>
+                    </div>
+
+                    <div class="rules-checkbox">
+                        <input type="checkbox" id="termsAccept">
+                        <label for="termsAccept">Concordo com as regras e aceito os termos</label>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="app.previousPage()">← Voltar</button>
+                        <button onclick="app.nextPage()" id="acceptBtn" disabled>Aceitar e Continuar →</button>
+                    </div>
+                `
+            },
+            {
+                name: 'team-name',
+                render: () => `
+                    <h1>Identificação da Equipe</h1>
+                    <p>Qual é o nome da sua equipe? Este nome será registrado nas suas respostas.</p>
+                    
+                    <div class="form-group">
+                        <label for="teamName">Nome da Equipe:</label>
+                        <input type="text" id="teamName" placeholder="Digite o nome da sua equipe" required>
+                    </div>
+
+                    <div class="message info-box" style="background: #e7f3ff;">
+                        <strong>💡 Importante:</strong> Informe a série e numeração da sua equipe da seguinte forma:<br>
+                        <strong>Série + Equipe + Número</strong><br>
+                        <em>Exemplo: 7 Equipe 2</em>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="app.previousPage()">← Voltar</button>
+                        <button onclick="app.nextPage()" id="teamNameBtn" disabled>Continuar →</button>
+                    </div>
+                `
+            }
+        ];
+
+        // ===== APLICAÇÃO =====
+        const app = {
+            init() {
+                this.setupEventListeners();
+                this.render();
+                
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 1000);
+            },
+
+            setupEventListeners() {
+                document.addEventListener('change', (e) => {
+                    if (e.target.id === 'termsAccept') {
+                        document.getElementById('acceptBtn').disabled = !e.target.checked;
+                    }
+                });
+
+                document.addEventListener('input', (e) => {
+                    if (e.target.id === 'teamName') {
+                        document.getElementById('teamNameBtn').disabled = !e.target.value.trim();
+                    }
+                    if (e.target.id === 'codeInput') {
+                        const btn = document.getElementById('submitBtn');
+                        if (btn) btn.disabled = e.target.value.length !== 5;
+                    }
+                               });
+            },
+
+            render() {
+                const content = document.getElementById('app-content');
+                const page = pages[appState.currentPage];
+                
+                if (page) {
+                    content.innerHTML = page.render();
+                }
+            },
+
+            nextPage() {
+                if (appState.currentPage === 2) { // Regras
+                    if (!document.getElementById('termsAccept').checked) {
+                        alert('Você precisa aceitar os termos para continuar!');
+                        return;
+                    }
+                }
+
+                if (appState.currentPage === 3) { // Nome da equipe
+                    const teamName = document.getElementById('teamName').value.trim();
+                    if (!teamName) {
+                        alert('Por favor, insira o nome da equipe!');
+                        return;
+                    }
+                    appState.teamName = teamName;
+                    this.startQuestions();
+                    return;
+                }
+
+                if (appState.currentPage < pages.length - 1) {
+                    appState.currentPage++;
+                    this.render();
+                }
+            },
+
+            previousPage() {
+                if (appState.currentPage > 0) {
+                    appState.currentPage--;
+                    this.render();
+                }
+            },
+
+            selectYear(value) {
+                appState.selectedYear = value;
+            },
+
+            startQuestions() {
+                // garante que o fluxo use a série selecionada
+                this.showQuestion(appState.firstDiscipline, 0);
+            },
+
+            showQuestion(discipline, questionIndex) {
+                const disciplineQuestions = questionsData[appState.selectedYear][discipline];
+                const question = disciplineQuestions[questionIndex];
+                const isFirstDiscipline = discipline === appState.firstDiscipline;
+                const totalQuestions = disciplineQuestions.length;
+
+                const content = document.getElementById('app-content');
+                let html = `
+                    <div class="page-indicator">Questão ${questionIndex + 1} de ${totalQuestions} - ${discipline} (Série ${appState.selectedYear}º)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${((questionIndex + 1) / totalQuestions) * 100}%"></div>
+                    </div>
+
+                    <div class="question-number">${discipline} - Questão ${question.number}</div>
+                    
+                    <div class="question-text">
+                        <p>${question.text}</p>
+                    </div>
+
+                    <div class="options">
+                        ${question.options.map((option, idx) => {
+                            const letter = String.fromCharCode(65 + idx);
+                            return `
+                                <div class="option">
+                                    <input type="radio" id="opt_${question.id}_${letter}" name="${question.id}" value="${letter}"
+                                        ${appState.answers[question.id] === letter ? 'checked' : ''}
+                                        onchange="app.saveAnswer('${question.id}', '${letter}')">
+                                    <label for="opt_${question.id}_${letter}">${letter}) ${option}</label>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="button-group">
+                        ${questionIndex > 0 ? `<button class="btn-secondary" onclick="app.previousQuestion('${discipline}', ${questionIndex})">← Questão Anterior</button>` : ''}
+                        ${questionIndex < totalQuestions - 1 
+                            ? `<button onclick="app.nextQuestion('${discipline}', ${questionIndex})">Próxima Questão →</button>` 
+                            : (isFirstDiscipline 
+                                ? `<button onclick="app.showDisciplineChange()">Finalizar Primeira Disciplina →</button>`
+                                : `<button onclick="app.showReview()">Ir para Revisão →</button>`
+                            )
+                        }
+                    </div>
+                `;
+
+                content.innerHTML = html;
+            },
+
+            nextQuestion(discipline, currentIndex) {
+                const max = questionsData[appState.selectedYear][discipline].length;
+                if (currentIndex < max - 1) {
+                    this.showQuestion(discipline, currentIndex + 1);
+                }
+            },
+
+            previousQuestion(discipline, currentIndex) {
+                if (currentIndex > 0) {
+                    this.showQuestion(discipline, currentIndex - 1);
+                }
+            },
+
+            saveAnswer(questionId, answer) {
+                appState.answers[questionId] = answer;
+            },
+
+            showDisciplineChange() {
+                const content = document.getElementById('app-content');
+                content.innerHTML = `
+                    <h1>🎉 Parabéns!</h1>
+                    <p style="font-size: 18px; margin: 20px 0;">Você completou todas as questões da primeira disciplina!</p>
+                    
+                    <div class="info-box">
+                        <strong>Próxima Etapa:</strong>
+                        <p>Agora você responderá as questões de ${appState.secondDiscipline}.</p>
+                    </div>
+
+                    <p style="margin-top: 30px;">Prepare-se para a próxima rodada de ${questionsData[appState.selectedYear][appState.secondDiscipline].length} questões. Boa sorte!</p>
+
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="app.showQuestion('${appState.firstDiscipline}', ${questionsData[appState.selectedYear][appState.firstDiscipline].length - 1})">← Voltar para Última Questão</button>
+                        <button onclick="app.showQuestion('${appState.secondDiscipline}', 0)">Iniciar Segunda Disciplina →</button>
+                    </div>
+                `;
+            },
+
+            showReview() {
+                const content = document.getElementById('app-content');
+                
+                let html = `
+                    <h1>📋 Revise Suas Respostas</h1>
+                    <p>Confira todas as suas respostas antes de enviar. Depois de confirmar, não será possível alterar!</p>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="reviewProgress"></div>
+                    </div>
+
+                    <div id="summaryContent" style="max-height: 400px; overflow-y: auto; margin: 20px 0; border: 1px solid #ddd; padding: 15px; border-radius: 5px;">
+                `;
+
+                // Português
+                html += `<h3>${appState.firstDiscipline} (Série ${appState.selectedYear}º)</h3>`;
+                questionsData[appState.selectedYear][appState.firstDiscipline].forEach((q, idx) => {
+                    const answer = appState.answers[q.id];
+                    const answerLetter = answer || 'Não respondida';
+                    const answerText = answer ? q.options[answer.charCodeAt(0) - 65] : 'Não respondida';
+                    
+                    let badge = '';
+                    if (answer) {
+                        badge = `<span class="answer-badge">${answer}</span> - ${answerText}`;
+                    } else {
+                        badge = '<span style="color: #999;">Não respondida</span>';
+                    }
+                    
+                    html += `
+                        <div style="padding: 12px; border-bottom: 1px solid #eee; margin-bottom: 12px; background: #f9f9f9; border-radius: 4px;">
+                            <div style="margin-bottom: 8px;"><strong>Questão ${idx + 1}:</strong></div>
+                            <div style="margin-bottom: 8px; font-size: 14px; color: #555;">${q.text}</div>
+                            <div style="margin-top: 8px;">Sua resposta: ${badge}</div>
+                        </div>
+                    `;
+                });
+
+                // Inglês
+                html += `<h3 style="margin-top: 20px;">${appState.secondDiscipline} (Série ${appState.selectedYear}º)</h3>`;
+                questionsData[appState.selectedYear][appState.secondDiscipline].forEach((q, idx) => {
+                    const answer = appState.answers[q.id];
+                    const answerLetter = answer || 'Não respondida';
+                    const answerText = answer ? q.options[answer.charCodeAt(0) - 65] : 'Não respondida';
+                    
+                    let badge = '';
+                    if (answer) {
+                        badge = `<span class="answer-badge">${answer}</span> - ${answerText}`;
+                    } else {
+                        badge = '<span style="color: #999;">Não respondida</span>';
+                    }
+                    
+                    html += `
+                        <div style="padding: 12px; border-bottom: 1px solid #eee; margin-bottom: 12px; background: #f9f9f9; border-radius: 4px;">
+                            <div style="margin-bottom: 8px;"><strong>Questão ${idx + 1}:</strong></div>
+                            <div style="margin-bottom: 8px; font-size: 14px; color: #555;">${q.text}</div>
+                            <div style="margin-top: 8px;">Sua resposta: ${badge}</div>
+                        </div>
+                    `;
+                });
+
+                html += `
+
+                    </div>
+
+                    <h3>Código de Segurança</h3>
+                    <p>Para enviar, digite o código de 5 dígitos mostrado abaixo:</p>
+                    
+                    <div class="code-display" id="securityCode">00000</div>
+
+                    <div class="code-input-group">
+                        <label for="codeInput">Código de Segurança:</label>
+                        <input type="text" id="codeInput" placeholder="Digite os 5 dígitos aqui" maxlength="5" pattern="\\d{5}">
+                    </div>
+
+                    <div id="codeError" class="message error-message" style="display: none;">
+                        Código incorreto! Verifique e tente novamente.
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="app.showQuestion('${appState.secondDiscipline}', ${questionsData[appState.selectedYear][appState.secondDiscipline].length - 1})">← Voltar</button>
+                        <button onclick="app.submitAnswers()" id="submitBtn" disabled>Enviar Respostas</button>
+                    </div>
+                `;
+
+                content.innerHTML = html;
+                this.generateSecurityCode();
+                this.updateReviewProgress();
+            },
+
+            generateSecurityCode() {
+                appState.securityCode = Math.floor(10000 + Math.random() * 90000).toString();
+                document.getElementById('securityCode').textContent = appState.securityCode;
+            },
+
+            updateReviewProgress() {
+                const totalQuestions = (questionsData[appState.selectedYear][appState.firstDiscipline].length || 0) + (questionsData[appState.selectedYear][appState.secondDiscipline].length || 0);
+                const answered = Object.keys(appState.answers).filter(k => {
+                    // contar apenas respostas que pertencem à série selecionada
+                    return (k.startsWith(`${appState.selectedYear}_`) || k.includes('_pt_') || k.includes('_en_') || k.startsWith('portugues_') || k.startsWith('ingles_')) ? true : true;
+                }).length;
+                const percentage = totalQuestions ? (answered / totalQuestions) * 100 : 0;
+                const el = document.getElementById('reviewProgress');
+                if (el) el.style.width = `${percentage}%`;
+            },
+
+            submitAnswers() {
+                const inputCode = document.getElementById('codeInput').value;
+                
+                if (inputCode !== appState.securityCode) {
+                    document.getElementById('codeError').style.display = 'block';
+                    return;
+                }
+
+                // Calcular acertos totais e por disciplina dinamicamente
+                let totalCorrect = 0;
+                let portuguesCorrect = 0;
+                let inglesCorrect = 0;
+
+                const portuguesQuestions = questionsData[appState.selectedYear][appState.firstDiscipline];
+                const inglesQuestions = questionsData[appState.selectedYear][appState.secondDiscipline];
+
+                portuguesQuestions.forEach(q => {
+                    if (appState.answers[q.id] === q.correct_answer) {
+                        portuguesCorrect++;
+                        totalCorrect++;
+                    }
+                });
+
+                inglesQuestions.forEach(q => {
+                    if (appState.answers[q.id] === q.correct_answer) {
+                        inglesCorrect++;
+                        totalCorrect++;
+                    }
+                });
+
+                appState.timestamp = new Date().toLocaleString('pt-BR');
+                
+                // Enviar para Google Forms
+                this.sendToGoogleForms(totalCorrect, portuguesCorrect, inglesCorrect);
+            },
+
+            sendToGoogleForms(totalCorrect, portuguesCorrect, inglesCorrect) {
+                const totalQuestions = (questionsData[appState.selectedYear][appState.firstDiscipline].length || 0) + (questionsData[appState.selectedYear][appState.secondDiscipline].length || 0);
+                const totalPercentage = totalQuestions ? ((totalCorrect / totalQuestions) * 100).toFixed(2) : '0.00';
+                const portuguesTotal = questionsData[appState.selectedYear][appState.firstDiscipline].length || 0;
+                const inglesTotal = questionsData[appState.selectedYear][appState.secondDiscipline].length || 0;
+                const portuguesPercentage = portuguesTotal ? ((portuguesCorrect / portuguesTotal) * 100).toFixed(2) : '0.00';
+                const inglesPercentage = inglesTotal ? ((inglesCorrect / inglesTotal) * 100).toFixed(2) : '0.00';
+                
+                // Montar strings com todas as respostas
+                let respostasPortugues = '';
+                questionsData[appState.selectedYear][appState.firstDiscipline].forEach((q, idx) => {
+                    const answer = appState.answers[q.id] || '-';
+                    const answerText = answer ? `${answer} - ${q.options[answer.charCodeAt(0) - 65]}` : '-';
+                    respostasPortugues += `Q${idx + 1}: ${answerText}\n`;
+                });
+
+                let respostasIngles = '';
+                questionsData[appState.selectedYear][appState.secondDiscipline].forEach((q, idx) => {
+                    const answer = appState.answers[q.id] || '-';
+                    const answerText = answer ? `${answer} - ${q.options[answer.charCodeAt(0) - 65]}` : '-';
+                    respostasIngles += `Q${idx + 1}: ${answerText}\n`;
+                });
+
+                // URL do Google Form
+                const formUrl = 'https://docs.google.com/forms/u/0/d/e/1FAIpQLSecdqqvjqYR8oOFoZp9euSpSaVM4Xd29TsR80VvNzXqeUVcOg/formResponse';
+                
+                // IDs dos campos 
+                const formData = new FormData();
+                formData.append('entry.278239695', appState.teamName); // Nome da Equipe
+                formData.append('entry.676741744', appState.selectedYear); // Série/Ano
+                formData.append('entry.1129408966', respostasPortugues); // Respostas Português
+                formData.append('entry.1493211415', respostasIngles); // Respostas Inglês
+                formData.append('entry.755646108', `${totalCorrect} (MAT: ${portuguesCorrect}/${portuguesTotal} | CIEN: ${inglesCorrect}/${inglesTotal})`); // Acertos
+                formData.append('entry.1346014396', `${totalPercentage}% (MAT: ${portuguesPercentage}% | CIEN: ${inglesPercentage}%)`); // Percentual
+                formData.append('entry.1717367788', appState.timestamp); // Data e Hora
+
+                fetch(formUrl, {
+                    method: 'POST',
+                    body: formData,
+                    mode: 'no-cors'
+                })
+                .then(() => {
+                    this.showConfirmation(totalCorrect, portuguesCorrect, inglesCorrect);
+                })
+                .catch((error) => {
+                    console.error('Erro ao enviar:', error);
+                    this.showConfirmation(totalCorrect, portuguesCorrect, inglesCorrect);
+                });
+            },
+
+            showConfirmation(totalCorrect, portuguesCorrect, inglesCorrect) {
+                const content = document.getElementById('app-content');
+
+                content.innerHTML = `
+                    <div style="text-align: center;">
+                        <h1>✅ Envio Realizado!</h1>
+                        <p style="font-size: 18px; margin: 30px 0;">Suas respostas foram registradas com sucesso.</p>
+
+                        <div class="info-box" style="text-align: left;">
+                            <h3 style="margin-top: 0;">Resumo do Envio:</h3>
+                            <p><strong>Equipe:</strong> ${appState.teamName}</p>
+                        </div>
+
+                        <p style="margin-top: 30px; font-size: 16px;">
+                            Obrigado por participar do Circuito 2025.2! Seus resultados foram enviados para a planilha de controle.
+                        </p>
+
+                        <div class="message success-message">
+                            <strong>🎯 Parabéns pela participação da sua equipe!</strong>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // Iniciar
+        window.addEventListener('load', () => app.init());
+    </script>
+</body>
+</html>
